@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Конвертер длительности</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>Конвертер длительности</h1>
+    <p>Переводит часы, минуты и секунды в общее число секунд.</p>
+    <form>
+      <label for="duration">Длительность</label>
+      <div class="controls">
+        <input id="duration" name="duration" type="text" value="02:15:30"
+          placeholder="ЧЧ:ММ:СС" autocomplete="off" spellcheck="false"
+          aria-describedby="hint result">
+        <button type="submit">Рассчитать</button>
+      </div>
+      <p id="hint">Формат ЧЧ:ММ:СС. Минуты и секунды от 00 до 59.</p>
+    </form>
+    <output id="result" for="duration" role="status" aria-live="polite"></output>
+  </main>
+</body>
+</html>

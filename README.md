@@ -1,13 +1,12 @@
-# Duration
+# Конвертер длительности
 
-Python 3.12 command-line tool that converts a duration such as 02:15:30 to seconds.
-It uses only the Python standard library.
+Статическое веб-приложение преобразует ЧЧ:ММ:СС в секунды. Например, 02:15:30 даёт 8130.
 
 ```text
-python pipeline.py
-python dist/duration.pyz 02:15:30
-8130
+node --test tests/duration.test.mjs
+node scripts/build-pages.mjs
 ```
 
-GitHub Actions runs tests and packages the program on pushes to main and pull requests.
-A pushed version tag such as v1.0.0 also publishes the tested package to GitHub Releases.
+Собранный сайт находится в `dist/pages`. Для сборки нужен Node.js 22, сторонних зависимостей нет.
+GitHub Actions проверяет main и pull request, а после успешной сборки main публикует сайт на GitHub Pages.
+В Settings → Pages источником должен быть выбран GitHub Actions.
