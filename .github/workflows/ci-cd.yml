@@ -1,0 +1,70 @@
+name: Build, test and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build Python package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run unit tests, package and smoke-test
+        run: |
+          set -o pipefail
+          python -u pipeline.py 2>&1 | tee test-log.txt
+      - name: Save test output
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: test-log.txt
+          if-no-files-found: ignore
+      - name: Save tested package
+        uses: actions/upload-artifact@v4
+        with:
+          name: duration-package
+          path: dist/duration.pyz
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+    steps:
+      - name: Download the tested package
+        uses: actions/download-artifact@v5
+        with:
+          name: duration-package
+          path: dist
+      - name: Publish the tested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release download "$RELEASE_TAG" --pattern duration.pyz --dir "${RUNNER_TEMP}/published"
+            test "$(python "${RUNNER_TEMP}/published/duration.pyz" 01:02:03)" = "3723"
+          else
+            gh release create "$RELEASE_TAG" dist/duration.pyz --verify-tag \
+              --title "Duration $RELEASE_TAG" --notes "Tested command-line release."
+          fi
